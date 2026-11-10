@@ -520,6 +520,12 @@ class ArtifactBuildRpm(ArtifactEnvBuild):
                 "bind_mount:dirs="
                 f"[(\"{self.place}\",\"{self.place}\"),"
                 f"(\"{self.image.common_libdir}\",\"{self.image.common_libdir}\")]",
+                # Prescripts are expected to have network access to download
+                # dependencies. Since mock 6.8 (upstream commit 4cbbc6f3),
+                # every mock run without network replaces /etc/resolv.conf in
+                # the chroot with an empty file, so network must be explicitly
+                # enabled for this command.
+                '--enable-network',
                 '--unpriv',
                 '--shell',
                 '--',
