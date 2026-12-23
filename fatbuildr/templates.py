@@ -75,7 +75,10 @@ class Templeter:
         """Render a string template."""
         try:
             return self.env.from_string(str).render(kwargs)
-        except jinja2.exceptions.TemplateSyntaxError as err:
+        except (
+            jinja2.exceptions.TemplateSyntaxError,
+            jinja2.exceptions.UndefinedError,
+        ) as err:
             raise RuntimeError(f"Unable to render template string {str}: {err}")
 
     def frender(self, path, **kwargs):
@@ -83,5 +86,8 @@ class Templeter:
         self.env.loader = jinja2.FileSystemLoader(path.parent)
         try:
             return self.env.get_template(path.name).render(kwargs)
-        except jinja2.exceptions.TemplateSyntaxError as err:
+        except (
+            jinja2.exceptions.TemplateSyntaxError,
+            jinja2.exceptions.UndefinedError,
+        ) as err:
             raise RuntimeError(f"Unable to render template file {path}: {err}")
