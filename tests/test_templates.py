@@ -17,9 +17,11 @@
 # You should have received a copy of the GNU General Public License
 # along with Fatbuildr.  If not, see <https://www.gnu.org/licenses/>.
 
-import unittest
+import tempfile
 import textwrap
+import unittest
 from datetime import datetime
+from pathlib import Path
 
 from fatbuildr.templates import Templeter
 
@@ -47,6 +49,24 @@ class TestTempleter(unittest.TestCase):
                 """
             ),
         )
+
+    def test_srender_undefined(self):
+        with self.assertRaisesRegex(
+            RuntimeError,
+            r"^Unable to render template string .*: 'soname' is undefined$",
+        ):
+            self.templeter.srender("{% if soname < 41 %}x{% endif %}")
+
+    def test_frender_undefined(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = Path(tmpdir).joinpath("test.spec")
+            path.write_text("{% if soname < 41 %}x{% endif %}")
+            with self.assertRaisesRegex(
+                RuntimeError,
+                rf"^Unable to render template file .*{path.name}: "
+                r"'soname' is undefined$",
+            ):
+                self.templeter.frender(path)
 
     def test_filter_gittag(self):
         self.assertEqual(

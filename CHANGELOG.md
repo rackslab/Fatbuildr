@@ -50,6 +50,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `systemd-nspawn` containers.
 
 ### Fixed
+- Convert template rendering `UndefinedError` to task failure instead of
+  crashing worker threads (#220).
 - rpm: Enable network in prescript mock shell, required with mock >= 6.8 which
   empties `/etc/resolv.conf` in the chroot on every run without network.
 - Fix infinite recursion error with `PatchesSubdir` on Python 3.12+ (#195).
