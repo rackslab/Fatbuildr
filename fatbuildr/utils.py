@@ -27,6 +27,7 @@ import re
 
 import requests
 
+from .errors import FatbuildrTaskExecutionError
 from .log import logr
 
 logger = logr(__name__)
@@ -51,7 +52,13 @@ def dl_file(url, path):
     #  actual download and write in cache
     logger.debug("Downloading tarball %s and save in %s", url, path)
     dl = requests.get(url, allow_redirects=True)
-    open(path, 'wb').write(dl.content)
+    if not 200 <= dl.status_code < 300:
+        raise FatbuildrTaskExecutionError(
+            f"Failed to download {os.path.basename(path)}: "
+            f"HTTP {dl.status_code} {dl.reason}"
+        )
+    with open(path, 'wb') as archive:
+        archive.write(dl.content)
 
 
 def hasher(format):
