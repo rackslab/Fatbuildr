@@ -192,7 +192,10 @@ class ArtifactDefs:
         logger.debug("Loading artifact definitions from %s", defs_yml_f)
         self.sources = list()
         with open(defs_yml_f) as fh:
-            self.defs = yaml.safe_load(fh)
+            try:
+                self.defs = yaml.safe_load(fh)
+            except yaml.YAMLError as err:
+                raise FatbuildrArtifactError(f"Invalid YAML: {err}") from err
             if 'sources' in self.defs:
                 for source_id, source_defs in self.defs['sources'].items():
                     self.sources.append(
